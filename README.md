@@ -3,6 +3,9 @@
 [![GitHub Marketplace](https://img.shields.io/badge/Marketplace-DarkLens%20Action-purple?logo=github)](https://github.com/marketplace/actions/darklens-compliance-scan)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![DarkLens](https://img.shields.io/badge/Powered%20by-DarkLens.dev-8B5CF6)](https://darklens.dev)
+[![Chrome](https://img.shields.io/badge/Chrome-Extension-10B981)](https://chromewebstore.google.com/detail/mggleglcmeabppdapefnalejohphebdk)
+[![Edge](https://img.shields.io/badge/Edge-Add--on-0284C7)](https://microsoftedge.microsoft.com/addons/detail/jojlpbjgjleajoindochbnjhliolfnob)
+[![Firefox](https://img.shields.io/badge/Firefox-Add--on-EA580C)](https://addons.mozilla.org/en-US/firefox/addon/darklens-dark-pattern-scanner/)
 
 Automate compliance and dark pattern testing in your CI/CD pipeline. Audit pull requests, Vercel/Netlify previews, staging URLs, and production deployments for deceptive UI patterns and regulatory violations (**FTC Act Sec. 5, GDPR, CCPA/CPRA, EU DSA, ROSCA**) before shipping code to users.
 
