@@ -9,57 +9,39 @@ inputs:
     description: 'The URL of the deployment or staging server to audit (e.g., https://staging.myapp.com)'
     required: true
   api-key:
-    description: 'DarkLens API Key (create free at https://darklens.dev/dashboard)'
+    description: 'DarkLens API Key (create at https://darklens.dev/dashboard)'
     required: true
   threshold:
     description: 'Minimum passing compliance score (0-100). Fails the workflow if score drops below threshold.'
     required: false
     default: '70'
+  fail-on:
+    description: 'Failure criterion: score, critical, any, or none (warn-only advisory mode)'
+    required: false
+    default: 'score'
+  comment-pr:
+    description: 'Post or update a sticky DarkLens compliance report comment on pull requests (true/false)'
+    required: false
+    default: 'false'
+  github-token:
+    description: 'GitHub token (e.g. secrets.GITHUB_TOKEN) used when comment-pr is true'
+    required: false
+    default: ''
+  api-url:
+    description: 'Optional custom DarkLens API endpoint override (defaults to https://darklens.dev/api/ci/scan)'
+    required: false
+    default: 'https://darklens.dev/api/ci/scan'
+outputs:
+  score:
+    description: 'Compliance score returned by DarkLens (0-100)'
+  issues-count:
+    description: 'Number of detected dark pattern findings'
+  critical-count:
+    description: 'Number of critical dark pattern findings'
+  pass:
+    description: 'Whether the scan satisfied threshold and fail-on criteria (true/false)'
+  summary:
+    description: 'Concise compliance summary returned by DarkLens'
 runs:
-  using: 'composite'
-  steps:
-    - name: Run DarkLens API
-      shell: bash
-      run: |
-        echo "🔍 Starting DarkLens Compliance Scan on ${{ inputs.url }}..."
-        
-        RESULT=$(curl -s -X POST https://darklens.dev/api/ci/scan \
-          -H "Authorization: Bearer ${{ inputs.api-key }}" \
-          -H "Content-Type: application/json" \
-          -d "{\"url\": \"${{ inputs.url }}\", \"threshold\": ${{ inputs.threshold }}}")
-          
-        # Check for API-level errors first (e.g. Rate limits, invalid keys, timeouts)
-        ERROR_MSG=$(echo $RESULT | jq -r '.message // empty')
-        ERROR_TITLE=$(echo $RESULT | jq -r '.error // empty')
-        
-        if [ ! -z "$ERROR_TITLE" ] && [ "$ERROR_TITLE" != "null" ]; then
-          echo "::error::DarkLens API Error: $ERROR_TITLE - $ERROR_MSG"
-          exit 1
-        fi
-
-        PASS=$(echo $RESULT | jq -r '.pass')
-        SCORE=$(echo $RESULT | jq -r '.score')
-        FAIL_REASON=$(echo $RESULT | jq -r '.failReason // empty')
-        
-        echo "======================================"
-        echo "🛡️ DarkLens Score: $SCORE / 100"
-        echo "🎯 Threshold: ${{ inputs.threshold }}"
-        echo "======================================"
-        
-        if [ "$PASS" != "true" ]; then
-          echo "::error::Dark pattern check failed! $FAIL_REASON"
-          
-          # Print specific findings if they exist
-          FINDINGS_COUNT=$(echo $RESULT | jq '.findings | length')
-          if [ "$FINDINGS_COUNT" -gt 0 ] 2>/dev/null; then
-            echo "🚨 Flagged Compliance Issues:"
-            echo $RESULT | jq -c '.findings[]' | while read i; do
-               SEV=$(echo $i | jq -r '.severity')
-               NAME=$(echo $i | jq -r '.name')
-               echo "::error::[$SEV] $NAME"
-            done
-          fi
-          exit 1
-        fi
-        
-        echo "✅ Dark pattern check passed! No high-risk compliance violations detected."
+  using: 'node24'
+  main: 'index.js'
